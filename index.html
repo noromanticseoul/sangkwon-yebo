@@ -308,6 +308,8 @@ button{cursor:pointer;background:none;border:0}
 #report{display:none}
 
 /* v4 · 네이버 지도 · 브랜드 */
+.main>.left,.main>.right{min-width:0}
+.rule{min-width:0}
 .nmap{position:absolute!important;left:0;top:0;width:100%!important;height:100%!important}
 .nd{border-radius:50%;border:1px solid #fff;box-sizing:border-box;cursor:pointer;opacity:.86}
 .nd:hover{border-color:#1e2124;border-width:2px;opacity:1}
@@ -326,6 +328,7 @@ button{cursor:pointer;background:none;border:0}
 .mctl .hbtn[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .mctl .hint{font-size:11.5px;color:var(--ink2);background:rgba(255,255,255,.94);padding:3px 7px;border:1px solid var(--line)}
 .mctl .hint[hidden]{display:none}
+.nmap~.legend{max-width:calc(100% - 160px)}
 .stleg{display:none}
 .st-on .stleg{display:inline-flex;align-items:center;gap:4px}
 .stleg i.s{display:inline-block;width:9px;height:9px;border-radius:50%;background:#1b2a5b;border:1.5px solid #fff;box-shadow:0 0 0 1px #1b2a5b;margin-right:0}
@@ -361,7 +364,13 @@ button{cursor:pointer;background:none;border:0}
 .bmap .hbtn{margin-top:6px}
 .bempty{padding:16px 4px;font-size:13px;color:var(--ink2);line-height:1.6}
 .cmpov small{display:block;font-weight:400;color:var(--ink3);font-size:11.5px}
+@media (max-width:1280px){ #rankTabs [role=tab]{padding:0 9px;font-size:13.5px} }
 @media (max-width:640px){
+  .dh{flex-wrap:wrap;gap:8px}
+  .left .tabs{height:auto;flex-wrap:wrap}
+  #rankTabs [role=tab]{padding:0 8px;font-size:13px}
+  .left .tabs .end{margin:4px 0 4px auto}
+  .bt .thead,.bt .row{grid-template-columns:20px minmax(0,1fr) 52px 58px 58px}
   .bgrid{grid-template-columns:1fr}
   .bkv{grid-template-columns:repeat(2,minmax(0,1fr))}
   .bkv div:nth-child(3){border-left:0}
@@ -607,6 +616,7 @@ window.SERVICE_DATA = {"meta": {"base_q": "2026Q2", "target_q": "2026Q3", "model
   };
   function renderRule(){ $('rule').innerHTML = esc(RULE[S.tab]())+(S.gu?' · '+esc(S.gu):'')+'<button class="q" type="button" data-tip="'+esc(RULE_TIP[S.tab])+'" aria-label="순위 기준 설명">?</button>'; }
   function renderList(xs){
+    $('ltable').classList.toggle('bt', S.tab==='brand');
     if(S.tab==='brand') return renderBrandList(xs);
     var on = {top:3, rise:4, aov:5}[S.tab];
     var hs = ['#','상권',(S.g==='all'?'예상 매출':(S.g==='male'?'남성 예상':'여성 예상')),'작년 대비','객단가'];
@@ -1353,6 +1363,8 @@ window.SERVICE_DATA = {"meta": {"base_q": "2026Q2", "target_q": "2026Q3", "model
       nvBind();
       keepView = false;
     } else nvSize();
+    var sb = $('stBtn'); if(sb) sb.setAttribute('aria-pressed', String(S.showStores));
+    var sg = $('stGrp'); if(sg) sg.value = String(S.stGrp);
     el.classList.toggle('st-on', !!S.showStores);
     nvDots(); nvTop();
     if(!keepView) nvFit();
@@ -1372,7 +1384,7 @@ window.SERVICE_DATA = {"meta": {"base_q": "2026Q2", "target_q": "2026Q3", "model
     nvLabels(); nvStores();
   }
   function nvDots(){
-    var z = NV.map.getZoom(), sc = Math.max(0.55, 1.12-(z-10)*0.1);
+    var z = NV.map.getZoom(), sc = Math.min(1.15, Math.max(0.7, 0.7+(z-11)*0.1));
     var vals = AREAS.map(function(a){ return gVal(a,S.g)||0; }).sort(function(p,q){ return p-q; });
     var cap = vals[Math.floor(vals.length*0.98)] || vals[vals.length-1] || 1;
     var rank = {}; NV.top.forEach(function(a,i){ rank[a.code] = i+1; });
