@@ -1373,7 +1373,12 @@ window.SERVICE_DATA = {"meta": {"base_q": "2026Q2", "target_q": "2026Q3", "model
   function nvFit(){
     var pts = (S.gu ? scope() : AREAS).filter(function(a){ return GEO[a.code]; }), b = new naver.maps.LatLngBounds();
     if(!pts.length) return;
-    pts.forEach(function(a){ b.extend(new naver.maps.LatLng(GEO[a.code][0], GEO[a.code][1])); });
+    if(S.gu) pts.forEach(function(a){ b.extend(new naver.maps.LatLng(GEO[a.code][0], GEO[a.code][1])); });
+    else { // 서울 전체: 바깥쪽 1%는 빼고 맞춤
+      var la = pts.map(function(a){ return GEO[a.code][0]; }).sort(function(x,y){ return x-y; }), lo = pts.map(function(a){ return GEO[a.code][1]; }).sort(function(x,y){ return x-y; });
+      var q = function(arr, f){ return arr[Math.floor((arr.length-1)*f)]; };
+      b.extend(new naver.maps.LatLng(q(la,0.01), q(lo,0.01))); b.extend(new naver.maps.LatLng(q(la,0.99), q(lo,0.99)));
+    }
     try{ NV.map.fitBounds(b, {top:44, right:44, bottom:44, left:44}); if(S.gu && NV.map.getZoom()>15) NV.map.setZoom(15, false); }catch(e){}
   }
   function nvIdle(force){
